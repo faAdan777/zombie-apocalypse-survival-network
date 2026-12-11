@@ -1,0 +1,16 @@
+location_id,name,type,elevation,risk_level,supplies
+L01,Central Evacuation Gate,evacuation_point,120,1,water|radio
+L02,Eastside Shelter,shelter,260,2,food|water
+L03,Police Checkpoint,checkpoint,540,3,radio
+L04,Water Distribution Depot,supply_depot,180,2,water
+L05,Central City Hospital,hospital,210,1,first_aid|radio|food
+L06,Northern Quarantine Zone,infected_zone,760,5,none
+L07,Westside Shelter,shelter,390,3,food
+L08,Emergency Medical Centre,hospital,330,1,first_aid|water
+L09,Main Supply Depot,supply_depot,145,2,food|water|rope|radio
+L10,High-Risk Infected District,infected_zone,920,5,radio
+L11,Downtown Checkpoint,checkpoint,275,3,rope
+L12,Underground Safe Shelter,shelter,480,2,food|first_aid
+L13,Abandoned Supply Depot,supply_depot,430,4,water
+L14,Southern Evacuation Point,evacuation_point,190,1,first_aid|radio
+L15,Isolated Emergency Shelter,shelter,610,5,none
