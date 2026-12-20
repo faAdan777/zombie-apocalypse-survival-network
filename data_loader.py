@@ -89,20 +89,13 @@ def load_trails(filename: str) -> list[dict]:
     trails = []
 
     required_fields = [
-        """
-
-       01 / Zombie Apocalypse Evacuation
-       Build a network of shelters, hospitals, supply depots, and evacuation points connected by roads.
-       Help survivors find facilities and select an escape route.
-       Use DFS to identify reachable shelters, BFS to minimise road segments, and Dijkstra to compare
-       distance, travel time, and total danger. Sort and search the location directory through the same
-       application.
-       Live challenge: An infected road closes after a route is selected. Recalculate the journey and explain
-       whether the destination is still reachable.
-       Scope note: Infection spread and minimum spanning trees are optional extensions; a spanning tree is not a
-       shortest delivery route.
-       """
-     ]
+    "source",
+    "destination",
+    "distance",
+    "travel_time",
+    "danger_score",
+    "status"
+    ]
 
     with open(filename, "r", newline="", encoding="utf-8") as file:
         reader = csv.DictReader(file)
