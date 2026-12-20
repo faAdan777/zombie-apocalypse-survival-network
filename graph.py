@@ -43,7 +43,7 @@ def build_graph(locations: list[dict], trails: list[dict]) -> dict:
             )
         
         #Only include open trails
-        if trails["status"].strip().lower() == "open":
+        if trail["status"].strip().lower() == "open":
            
             edge_data = {
                 "distance": float(trail["distance"]),
