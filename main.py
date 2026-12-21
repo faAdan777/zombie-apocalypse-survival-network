@@ -267,6 +267,25 @@ def main() -> None:
                 "Enter second location ID (e.g. L02): "
             ).upper()
 
+           
+            # Check whether the trail exists first
+            trail_exists = any(
+                (
+                    trail["source"] == source
+                    and trail["destination"] == destination
+                )
+                or (
+                    trail["source"] == destination
+                    and trail["destination"] == source
+                )
+                for trail in trails
+            )
+
+            if not trail_exists:
+                print("\nTrail not found.")
+                continue
+
+            # Only ask for status if trail exists
             print("\nChoose new trail status:")
             print("1. Open")
             print("2. Closed")
@@ -293,8 +312,9 @@ def main() -> None:
                     print("Trail:", source, "<->", destination)
                     print("New status:", status)
 
-                else:
-                    print("\nTrail not found.")
+            except ValueError as error:
+                print("Error:", error)
+
 
             except ValueError as error:
                 print("Error:", error)
