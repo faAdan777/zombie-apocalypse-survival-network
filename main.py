@@ -1,47 +1,160 @@
 """Lost in the Wild application entry point."""
 
+import time
+
 from data_loader import load_locations, load_trails
 from graph import build_graph, update_trail_status
-from pathfinding import bfs_shortest_path, dfs, dijkstra, path_cost
+from pathfinding import bfs_shortest_path, dfs, dijkstra
 from searching import binary_search, linear_search
 from sorting import sort_records
 
+
+# ==========================================
+# DISPLAY MENU
+# ==========================================
 
 def display_menu() -> None:
     print("\n===================================")
     print("       ZOMBIE APOCALYPSE SYSTEM")
     print("===================================")
-    print("1. View All Locations")
+    print("1. View All Locations and Trails")
     print("2. Find Shortest Route")
     print("3. Explore Locations")
     print("4. Sort Locations")
     print("5. Search Locations")
     print("6. Update Trail Status")
-    print("7. Exit")
+    print("7. Run Performance Experiment")
+    print("8. Exit")
     print("===================================")
 
 
+# ==========================================
+# PERFORMANCE EXPERIMENT
+# REQUIREMENT 8
+# ==========================================
+
+def run_performance_experiment(locations):
+
+    print("\n========== PERFORMANCE EXPERIMENT ==========")
+
+    if not locations:
+        print("No location data available.")
+        return
+
+    repetitions = 100
+    key = "location_id"
+    target = locations[len(locations) // 2][key]
+
+    insertion_total = 0
+    merge_total = 0
+    linear_total = 0
+    binary_total = 0
+
+    sorted_locations = sort_records(locations, key, "merge")
+
+    print("\nNumber of records:", len(locations))
+    print("Number of repetitions:", repetitions)
+
+    # Test sorting and searching algorithms
+
+    for _ in range(repetitions):
+
+        # Insertion Sort
+        start = time.perf_counter()
+        sort_records(locations, key, "insertion")
+        insertion_total += time.perf_counter() - start
+
+        # Merge Sort
+        start = time.perf_counter()
+        sort_records(locations, key, "merge")
+        merge_total += time.perf_counter() - start
+
+        # Linear Search
+        start = time.perf_counter()
+        linear_search(locations, key, target)
+        linear_total += time.perf_counter() - start
+
+        # Binary Search
+        start = time.perf_counter()
+        binary_search(sorted_locations, key, target)
+        binary_total += time.perf_counter() - start
+
+    # Calculate average execution time
+
+    insertion_average = insertion_total / repetitions
+    merge_average = merge_total / repetitions
+    linear_average = linear_total / repetitions
+    binary_average = binary_total / repetitions
+
+    # Display results
+
+    print("\n========== PERFORMANCE RESULTS ==========")
+
+    print("\nSORTING ALGORITHMS")
+    print("-----------------------------------")
+    print("Insertion Sort:", f"{insertion_average:.8f}", "seconds")
+    print("Merge Sort:", f"{merge_average:.8f}", "seconds")
+
+    print("\nSEARCHING ALGORITHMS")
+    print("-----------------------------------")
+    print("Linear Search:", f"{linear_average:.8f}", "seconds")
+    print("Binary Search:", f"{binary_average:.8f}", "seconds")
+
+    # Performance summary
+
+    print("\n========== PERFORMANCE SUMMARY ==========")
+
+    if insertion_average < merge_average:
+        print("Faster Sorting Algorithm: Insertion Sort")
+    else:
+        print("Faster Sorting Algorithm: Merge Sort")
+
+    if linear_average < binary_average:
+        print("Faster Searching Algorithm: Linear Search")
+    else:
+        print("Faster Searching Algorithm: Binary Search")
+
+    print("\nPerformance experiment completed!")
+
+
+# ==========================================
+# MAIN PROGRAM
+# ==========================================
+
 def main() -> None:
-    """Load the data and coordinate all project operations."""
+    """Load data and coordinate all project operations."""
 
     # Load data from CSV files
+
     locations = load_locations("zombie_apocalypse_locations.csv")
     trails = load_trails("zombie_apocalypse_roads.csv")
 
-    # Build the graph
+    # Build graph
+
     graph = build_graph(locations, trails)
 
     print("\nZombie Apocalypse System Started!")
     print("Total locations:", len(locations))
-    print("Total open connections:", sum(len(edges) for edges in graph.values()) // 2)
+    print(
+        "Total open connections:",
+        sum(len(edges) for edges in graph.values()) // 2
+    )
 
     # Display menu repeatedly
+
     while True:
+
         display_menu()
 
-        choice = input("Enter your choice (1-7): ")
+        choice = input("Enter your choice (1-8): ").strip()
+
+        # ==================================
+        # OPTION 1: DISPLAY LOCATIONS AND TRAILS
+        # REQUIREMENT 1
+        # ==================================
 
         if choice == "1":
+
             print("\n========== ALL LOCATIONS ==========")
 
             for location in locations:
@@ -52,11 +165,32 @@ def main() -> None:
                 print("Risk Level:", location["risk_level"])
                 print("Supplies:", location["supplies"])
 
+            print("\n========== ALL TRAILS ==========")
+
+            for trail in trails:
+                print("\nSource:", trail["source"])
+                print("Destination:", trail["destination"])
+                print("Distance:", trail["distance"])
+                print("Travel Time:", trail["travel_time"])
+                print("Danger Score:", trail["danger_score"])
+                print("Status:", trail.get("status", "Unknown"))
+
+        # ==================================
+        # OPTION 2: DIJKSTRA SHORTEST ROUTE
+        # REQUIREMENT 6
+        # ==================================
+
         elif choice == "2":
+
             print("\n========== FIND SHORTEST ROUTE ==========")
 
-            start = input("Enter starting location ID (e.g. L01): ").upper()
-            destination = input("Enter destination location ID (e.g. L05): ").upper()
+            start = input(
+                "Enter starting location ID (e.g. L01): "
+            ).strip().upper()
+
+            destination = input(
+                "Enter destination location ID (e.g. L05): "
+            ).strip().upper()
 
             print("\nChoose route preference:")
             print("1. Shortest Distance")
@@ -67,30 +201,44 @@ def main() -> None:
 
             if preference == "1":
                 weight = "distance"
+
             elif preference == "2":
                 weight = "travel_time"
+
             elif preference == "3":
                 weight = "danger_score"
+
             else:
                 print("Invalid preference.")
                 continue
 
             try:
-                route, cost = dijkstra(graph, start, destination, weight)
+                route, cost = dijkstra(
+                    graph, start, destination, weight
+                )
 
                 if route:
                     print("\nRoute found:", " -> ".join(route))
                     print("Total", weight, ":", cost)
+
                 else:
                     print("\nNo available route found.")
 
             except ValueError as error:
                 print("Error:", error)
 
+        # ==================================
+        # OPTION 3: DFS AND BFS
+        # REQUIREMENT 4 AND 5
+        # ==================================
+
         elif choice == "3":
+
             print("\n========== EXPLORE LOCATIONS ==========")
 
-            start = input("Enter starting location ID (e.g. L01): ").upper()
+            start = input(
+                "Enter starting location ID (e.g. L01): "
+            ).strip().upper()
 
             print("\nChoose exploration method:")
             print("1. Depth First Search (DFS)")
@@ -99,16 +247,19 @@ def main() -> None:
             method = input("Enter your choice (1-2): ")
 
             try:
+
                 if method == "1":
+
                     result = dfs(graph, start)
 
                     print("\nDFS Exploration Order:")
                     print(" -> ".join(result))
 
                 elif method == "2":
+
                     destination = input(
                         "Enter destination location ID (e.g. L05): "
-                    ).upper()
+                    ).strip().upper()
 
                     result = bfs_shortest_path(
                         graph, start, destination
@@ -117,6 +268,11 @@ def main() -> None:
                     if result:
                         print("\nBFS Shortest Path:")
                         print(" -> ".join(result))
+                        print(
+                            "Number of Trail Segments:",
+                            len(result) - 1
+                        )
+
                     else:
                         print("\nNo available path found.")
 
@@ -126,8 +282,13 @@ def main() -> None:
             except ValueError as error:
                 print("Error:", error)
 
+        # ==================================
+        # OPTION 4: SORT LOCATIONS
+        # REQUIREMENT 2
+        # ==================================
 
         elif choice == "4":
+
             print("\n========== SORT LOCATIONS ==========")
 
             print("\nSort by:")
@@ -141,14 +302,19 @@ def main() -> None:
 
             if sort_choice == "1":
                 key = "location_id"
+
             elif sort_choice == "2":
                 key = "name"
+
             elif sort_choice == "3":
                 key = "elevation"
+
             elif sort_choice == "4":
                 key = "risk_level"
+
             elif sort_choice == "5":
                 key = "supplies"
+
             else:
                 print("Invalid sorting choice.")
                 continue
@@ -161,8 +327,10 @@ def main() -> None:
 
             if algorithm_choice == "1":
                 algorithm = "insertion"
+
             elif algorithm_choice == "2":
                 algorithm = "merge"
+
             else:
                 print("Invalid algorithm choice.")
                 continue
@@ -175,8 +343,10 @@ def main() -> None:
 
             if order_choice == "1":
                 descending = False
+
             elif order_choice == "2":
                 descending = True
+
             else:
                 print("Invalid sorting order.")
                 continue
@@ -200,8 +370,13 @@ def main() -> None:
             except ValueError as error:
                 print("Error:", error)
 
+        # ==================================
+        # OPTION 5: SEARCH LOCATIONS
+        # REQUIREMENT 3
+        # ==================================
 
         elif choice == "5":
+
             print("\n========== SEARCH LOCATIONS ==========")
 
             print("\nSearch by:")
@@ -213,10 +388,13 @@ def main() -> None:
 
             if search_choice == "1":
                 key = "location_id"
+
             elif search_choice == "2":
                 key = "name"
+
             elif search_choice == "3":
                 key = "type"
+
             else:
                 print("Invalid search choice.")
                 continue
@@ -230,9 +408,13 @@ def main() -> None:
             algorithm_choice = input("Enter your choice (1-2): ")
 
             if algorithm_choice == "1":
-                results = linear_search(locations, key, target)
+
+                results = linear_search(
+                    locations, key, target
+                )
 
             elif algorithm_choice == "2":
+
                 sorted_locations = sort_records(
                     locations, key, "merge"
                 )
@@ -246,29 +428,36 @@ def main() -> None:
                 continue
 
             if results:
+
                 print("\n========== SEARCH RESULTS ==========")
 
                 for location in results:
                     print("Location ID:", location["location_id"])
                     print("Name:", location["name"])
                     print("Type:", location["type"])
+
             else:
                 print("\nNo matching location found.")
 
+        # ==================================
+        # OPTION 6: UPDATE TRAIL STATUS
+        # REQUIREMENT 7
+        # ==================================
 
         elif choice == "6":
+
             print("\n========== UPDATE TRAIL STATUS ==========")
 
             source = input(
                 "Enter first location ID (e.g. L01): "
-            ).upper()
+            ).strip().upper()
 
             destination = input(
                 "Enter second location ID (e.g. L02): "
-            ).upper()
+            ).strip().upper()
 
-           
-            # Check whether the trail exists first
+            # Check whether the trail exists
+
             trail_exists = any(
                 (
                     trail["source"] == source
@@ -285,7 +474,8 @@ def main() -> None:
                 print("\nTrail not found.")
                 continue
 
-            # Only ask for status if trail exists
+            # Choose new trail status
+
             print("\nChoose new trail status:")
             print("1. Open")
             print("2. Closed")
@@ -294,39 +484,109 @@ def main() -> None:
 
             if status_choice == "1":
                 status = "open"
+
             elif status_choice == "2":
                 status = "closed"
+
             else:
                 print("Invalid status choice.")
                 continue
 
             try:
+
                 updated = update_trail_status(
                     trails, source, destination, status
                 )
 
                 if updated:
+
+                    # Rebuild graph after updating trail
+
                     graph = build_graph(locations, trails)
 
                     print("\nTrail status updated successfully!")
                     print("Trail:", source, "<->", destination)
                     print("New status:", status)
 
+                    # Recalculate route
+
+                    print("\nRecalculate a route?")
+                    print("1. Yes")
+                    print("2. No")
+
+                    recalculate = input(
+                        "Enter your choice (1-2): "
+                    )
+
+                    if recalculate == "1":
+
+                        start = input(
+                            "Enter starting location ID: "
+                        ).strip().upper()
+
+                        destination = input(
+                            "Enter destination location ID: "
+                        ).strip().upper()
+
+                        try:
+
+                            route, cost = dijkstra(
+                                graph, start, destination, "distance"
+                            )
+
+                            if route:
+                                print(
+                                    "\nUpdated Route:",
+                                    " -> ".join(route)
+                                )
+                                print("Total Distance:", cost)
+
+                            else:
+                                print("\nNo available route found.")
+
+                        except ValueError as error:
+                            print("Error:", error)
+
+                    elif recalculate == "2":
+                        print("Route recalculation skipped.")
+
+                    else:
+                        print("Invalid choice.")
+
+                else:
+                    print("\nUnable to update trail status.")
+
             except ValueError as error:
                 print("Error:", error)
 
-
-            except ValueError as error:
-                print("Error:", error)
-
+        # ==================================
+        # OPTION 7: PERFORMANCE EXPERIMENT
+        # REQUIREMENT 8
+        # ==================================
 
         elif choice == "7":
-            print("Thank you for using the Zombie Apocalypse System!")
+
+            run_performance_experiment(locations)
+
+        # ==================================
+        # OPTION 8: EXIT
+        # REQUIREMENT 9
+        # ==================================
+
+        elif choice == "8":
+
+            print("\nThank you for using the Zombie Apocalypse System!")
+            print("System shutting down...")
             break
 
         else:
-            print("Invalid choice or feature not implemented yet.")
 
+            print("\nInvalid choice. Please enter a number from 1 to 8.")
+
+
+# ==========================================
+# PROGRAM ENTRY POINT
+# ==========================================
 
 if __name__ == "__main__":
     main()
