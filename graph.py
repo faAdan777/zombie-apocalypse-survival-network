@@ -51,11 +51,10 @@ def build_graph(locations: list[dict], trails: list[dict]) -> dict:
                 "danger_score" : float(trail["danger_score"])
             }
             
-            #Undirected graph: add both directions
+           
             graph[source][destination] = edge_data.copy()
 
-            graph[destination][source] = edge_data.copy()
-            
+    
     return graph
 
             
