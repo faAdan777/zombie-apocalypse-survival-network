@@ -165,3 +165,4 @@ def path_cost(graph: Graph, path: list[str], weight: str) -> float:
         total += float(neighbours[v][weight])
 
     return float(total)
+    return float(total)
