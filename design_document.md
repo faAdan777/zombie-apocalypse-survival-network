@@ -60,9 +60,9 @@ Rationale: Spare rescue networks use less memory than an adjacency matrix, neigh
  
 ## 7. Team responsibilities
 
-Member 1:Initial coding for pathfinding Algorithms ('pathfinding.py' - DFS, BFS, Dijkstra, path cost, preference testing) ; prepared 'design_document.md';  also authors the final report section on System Overview & Module Design and Limitations, Improvement  and Responsible AI. 
-Member 2:Initial coding for Data Management & Graph ('data_loader.py', 'graph.py' - CSV validation, adjacency-list build, 'L15' preservation, trail status updates ); compiled 'expedition_log.md' ;  also authors the final report section on Algorithms & Complexity and BFS vs. Dijkstra Comparison.
-Member 3:Initial coding for Main Application & Integration  ('main.py' - CLI menu, state orchestration, live challenge interaction, integration testing); wrote the brief  'README.md' ; also prepares the final report section on Manual Traces and trail Disruption Senario.
-Member 4:Initial coding for Sorting & Searching  ('sorting.py', 'searching.py'- Insertion Sort, Merge Sort, Linear Search, Binary Search); gathered 'public_checker.py' and performance experiment evidence;  also authors the final report section on performance Method, Results and Interpretations
+1. Member 1:Initial coding for pathfinding Algorithms ('pathfinding.py' - DFS, BFS, Dijkstra, path cost, preference testing) ; prepared 'design_document.md';  also authors the final report section on System Overview & Module Design and Limitations, Improvement  and Responsible AI. 
+2. Member 2:Initial coding for Data Management & Graph ('data_loader.py', 'graph.py' - CSV validation, adjacency-list build, 'L15' preservation, trail status updates ); compiled 'expedition_log.md' ;  also authors the final report section on Algorithms & Complexity and BFS vs. Dijkstra Comparison.
+3. Member 3:Initial coding for Main Application & Integration  ('main.py' - CLI menu, state orchestration, live challenge interaction, integration testing); wrote the brief  'README.md' ; also prepares the final report section on Manual Traces and trail Disruption Senario.
+4. Member 4:Initial coding for Sorting & Searching  ('sorting.py', 'searching.py'- Insertion Sort, Merge Sort, Linear Search, Binary Search); gathered 'public_checker.py' and performance experiment evidence;  also authors the final report section on performance Method, Results and Interpretations
 
 
